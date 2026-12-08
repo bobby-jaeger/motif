@@ -7,7 +7,7 @@ name = "motif-compiler"
 version = "0.8.0"
 description = "Declarative, structural Domain-Specific Language (DSL) and compiler for composing music."
 license = { text = "MIT" }
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 authors = [
     { name = "Bobby Jaeger" }
 ]
@@ -35,7 +35,7 @@ motif = ["stdlib/*.mtf"]
 
 [tool.ruff]
 line-length = 120
-target-version = "py39"
+target-version = "py311"
 src = ["src", "tests"]
 
 [tool.ruff.lint]

@@ -14,9 +14,9 @@ Prebuilt `motif` binaries for **Windows**, **macOS**, and **Linux** are publishe
 motif --version
 ```
 
-## Option B: Install from Source (Python 3.9+)
+## Option B: Install from Source (Python 3.11+)
 
-If you have Python 3.9 or newer installed:
+If you have Python 3.11 or newer installed:
 
 ```bash
 git clone https://github.com/bobby-jaeger/motif.git

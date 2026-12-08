@@ -42,7 +42,7 @@ main = { melody, backing }
    ```
    This compiles `examples/01_happy_birthday.mtf` into `examples/01_happy_birthday.mid`.
 
-**Option B: Install from Source (Python 3.9+)**
+**Option B: Install from Source (Python 3.11+)**
 ```bash
 git clone https://github.com/bobby-jaeger/motif.git
 cd motif
