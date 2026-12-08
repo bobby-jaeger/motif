@@ -17,6 +17,8 @@ const mtfFileInput = ref(null);
 const audioInfoWrap = ref(null);
 const showAudioInfo = ref(false);
 const soundFontConsentEl = ref(null);
+const scrubberInputEl = ref(null);
+const timeDisplayEl = ref(null);
 
 const selectedExampleId = ref('starter');
 const loadedSourceFileName = ref('');
@@ -46,8 +48,6 @@ const pendingPlayAfterSoundFont = ref(null);
 const isPlaying = ref(false);
 const hasLoadedSong = ref(false);
 const isLooping = ref(false);
-const currentTime = ref(0);
-const duration = ref(0);
 const playbackRate = ref(1);
 const volume = ref(0.7);
 const audioStatusText = ref('Idle');
@@ -59,6 +59,7 @@ let compilerClient = null;
 let audioEngine = null;
 let checkDebounceTimer = null;
 let latestCheckSeq = 0;
+let lastTimeLabel = '0:00 / 0:00';
 
 const variableTargets = computed(() =>
     (analysis.value.definitions || []).filter((d) => d.type === 'variable').map((d) => d.name),
@@ -91,22 +92,24 @@ const activeMetadataSummary = computed(() => {
     return parts.join(' · ') || 'C major · 120 BPM (default)';
 });
 
-const scrubberPercent = computed(() => {
-    if (
-        !hasLoadedSong.value
-        || !Number.isFinite(currentTime.value)
-        || !Number.isFinite(duration.value)
-        || duration.value <= 0
-    ) {
-        return 0;
-    }
-    return Math.min(100, Math.max(0, (currentTime.value / duration.value) * 100));
-});
-
 const progressPercent = computed(() => {
     if (!downloadProgress.value || !downloadProgress.value.total) return 0;
     return Math.min(100, Math.round((downloadProgress.value.loaded / downloadProgress.value.total) * 100));
 });
+
+function updatePlaybackClock(time, dur) {
+    const pct = Number.isFinite(time) && Number.isFinite(dur) && dur > 0
+        ? Math.min(100, Math.max(0, (time / dur) * 100))
+        : 0;
+    if (scrubberInputEl.value) {
+        scrubberInputEl.value.value = String(pct);
+    }
+    const label = `${formatTime(time)} / ${formatTime(dur)}`;
+    if (label !== lastTimeLabel && timeDisplayEl.value) {
+        timeDisplayEl.value.textContent = label;
+        lastTimeLabel = label;
+    }
+}
 
 function formatTime(secs) {
     if (!Number.isFinite(secs) || secs < 0) return '0:00';
@@ -495,14 +498,15 @@ onMounted(async () => {
             isPlaying.value = state.isPlaying;
             hasLoadedSong.value = state.hasLoadedSong;
             isLooping.value = state.isLooping;
-            duration.value = state.duration;
             loadedSoundFontId.value = state.loadedSoundFontId;
             loadedSoundFontLabel.value = state.loadedSoundFontLabel;
             isLoadingSoundFont.value = state.isLoadingSoundFont;
+            if (!state.hasLoadedSong) {
+                updatePlaybackClock(0, state.duration);
+            }
         },
         onTimeUpdate: (time, dur) => {
-            currentTime.value = time;
-            duration.value = dur;
+            updatePlaybackClock(time, dur);
         },
         onStatus: (text) => {
             audioStatusText.value = text;
@@ -749,16 +753,17 @@ onBeforeUnmount(() => {
 
                     <div class="pg-scrubber-row">
                         <input
+                            ref="scrubberInputEl"
                             type="range"
                             min="0"
                             max="100"
                             step="0.1"
                             class="pg-slider pg-scrubber"
-                            :value="scrubberPercent"
+                            value="0"
                             :disabled="!hasLoadedSong"
                             @input="onScrubberChange"
                         >
-                        <span class="pg-time">{{ formatTime(currentTime) }} / {{ formatTime(duration) }}</span>
+                        <span ref="timeDisplayEl" class="pg-time">0:00 / 0:00</span>
                     </div>
 
                     <div class="pg-controls-row">
