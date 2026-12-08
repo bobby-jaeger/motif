@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "motif-compiler"
+version = "0.8.0"
+description = "Declarative, structural Domain-Specific Language (DSL) and compiler for composing music."
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [
+    { name = "Bobby Jaeger" }
+]
+dependencies = [
+    "lark>=1.1.9",
+    "mido>=1.3.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.8.0",
+]
+build = [
+    "pyinstaller>=6.0.0",
+]
+
+[project.scripts]
+motif = "motif.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+motif = ["stdlib/*.mtf"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E501"]

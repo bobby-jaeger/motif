@@ -1,0 +1,70 @@
+// General MIDI Percussion Key Map (GM1 Core 35-81 + GM2/GS Extensions 27-34, 82-87)
+// Note names mapped to pitch values based on standard General MIDI octave offsets (where C4 = 60)
+
+// GM2 / Roland GS Extended Percussion (27-34)
+high_q          = D#1      // 27: High Q (Filter Snap)
+slap            = E1       // 28: Slap
+scratch_push    = F1       // 29: Scratch Push
+scratch_pull    = F#1      // 30: Scratch Pull
+sticks          = G1       // 31: Sticks
+square_click    = G#1      // 32: Square Click
+metronome_click = A1       // 33: Metronome Click
+metronome_bell  = A#1      // 34: Metronome Bell
+
+// GM1 Core Percussion (35-81)
+kick            = B1       // 35: Acoustic Bass Drum
+bass_drum       = C2       // 36: Bass Drum 1
+side_stick      = C#2      // 37: Side Stick
+snare           = D2       // 38: Acoustic Snare
+hand_clap       = D#2      // 39: Hand Clap
+electric_snare  = E2       // 40: Electric Snare
+low_floor_tom   = F2       // 41: Low Floor Tom
+closed_hi_hat   = F#2      // 42: Closed Hi Hat
+high_floor_tom  = G2       // 43: High Floor Tom
+pedal_hi_hat    = G#2      // 44: Pedal Hi Hat
+low_tom         = A2       // 45: Low Tom
+open_hi_hat     = A#2      // 46: Open Hi Hat
+low_mid_tom     = B2       // 47: Low Mid Tom
+hi_mid_tom      = C3       // 48: High Mid Tom
+crash_cymbal    = C#3      // 49: Crash Cymbal 1
+high_tom        = D3       // 50: High Tom
+ride_cymbal     = D#3      // 51: Ride Cymbal 1
+chinese_cymbal  = E3       // 52: Chinese Cymbal
+ride_bell       = F3       // 53: Ride Bell
+tambourine      = F#3      // 54: Tambourine
+splash_cymbal   = G3       // 55: Splash Cymbal
+cowbell         = G#3      // 56: Cowbell
+crash_cymbal_2  = A3       // 57: Crash Cymbal 2
+vibraslap       = A#3      // 58: Vibraslap
+ride_cymbal_2   = B3       // 59: Ride Cymbal 2
+high_bongo      = C4       // 60: High Bongo
+low_bongo       = C#4      // 61: Low Bongo
+mute_hi_conga   = D4       // 62: Mute High Conga
+open_hi_conga   = D#4      // 63: Open High Conga
+low_conga       = E4       // 64: Low Conga
+high_timbale    = F4       // 65: High Timbale
+low_timbale     = F#4      // 66: Low Timbale
+high_agogo      = G4       // 67: High Agogo
+low_agogo       = G#4      // 68: Low Agogo
+cabasa          = A4       // 69: Cabasa
+maracas         = A#4      // 70: Maracas
+short_whistle   = B4       // 71: Short Whistle
+long_whistle    = C5       // 72: Long Whistle
+short_guiro     = C#5      // 73: Short Guiro
+long_guiro      = D5       // 74: Long Guiro
+claves          = D#5      // 75: Claves
+high_wood_block = E5       // 76: High Wood Block
+low_wood_block  = F5       // 77: Low Wood Block
+mute_cuica      = F#5      // 78: Mute Cuica
+open_cuica      = G5       // 79: Open Cuica
+mute_triangle   = G#5      // 80: Mute Triangle
+open_triangle   = A5       // 81: Open Triangle
+
+// GM2 / Roland GS Extended Percussion (82-87)
+shaker          = A#5      // 82: Shaker
+jingle_bell     = B5       // 83: Jingle Bell
+bell_tree       = C6       // 84: Bell Tree (GM2) / Chimes (GS)
+chimes          = C6       // 84: Chimes (GS alias for Bell Tree)
+castanets       = C#6      // 85: Castanets
+mute_surdo      = D6       // 86: Mute Surdo
+open_surdo      = D#6      // 87: Open Surdo

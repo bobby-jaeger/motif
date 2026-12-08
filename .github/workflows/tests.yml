@@ -1,0 +1,117 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  compiler-tests:
+    name: Compiler (${{ matrix.os }}, py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.9", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install compiler package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ./compiler
+
+      - name: Run compiler test suite
+        run: python -m unittest discover -s compiler/tests -p "test_*.py" -v
+
+      - name: Smoke test CLI & examples
+        shell: bash
+        run: |
+          motif --version
+          for f in examples/*.mtf; do
+            motif "$f" -c
+          done
+          motif examples/01_happy_birthday.mtf -f text -o - > /dev/null
+
+  vscode-extension-tests:
+    name: VS Code Extension (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install compiler package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ./compiler
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: ide/vscode/package-lock.json
+
+      - name: Install extension dependencies
+        working-directory: ide/vscode
+        run: npm ci
+
+      - name: Build webview assets
+        working-directory: ide/vscode
+        run: npm run build
+
+      - name: Run extension mock tests
+        working-directory: ide/vscode
+        run: npm test
+
+  site-build:
+    name: Documentation Site Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install site dependencies
+        working-directory: site
+        run: npm ci
+
+      - name: Stage wheels and static assets
+        working-directory: site
+        run: node scripts/prepare_assets.mjs --skip-soundfonts
+
+      - name: Build VitePress documentation & playground
+        working-directory: site
+        run: npm run build

@@ -1,0 +1,10 @@
+.vscode/**
+.vscode-test/**
+node_modules/**
+scripts/**
+src/webview/player.js
+build_webview.js
+test_extension.js
+*.vsix
+*.map
+.gitignore

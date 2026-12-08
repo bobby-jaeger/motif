@@ -1,0 +1,317 @@
+// ============================================================================
+// Motif Standard Chord Library
+// ============================================================================
+// This library provides both chord templates and named versions of most common
+// chords. It also provides Roman numeral chords, which resolve based on the
+// current key and scale. All chords are voiced around central octave 4, and
+// most chords contain exactly three notes. The template `add_octave` is
+// provided to add the root note of a chord raised up by an octave.
+
+// --- Utility Templates ---
+add_octave(chord) = { chord, chord | inversion(1) }
+
+// --- Chord Templates ---
+major(base) = { base, base | transpose(4), base | transpose(7) }
+minor(base) = { base, base | transpose(3), base | transpose(7) }
+sus4(base)  = { base, base | transpose(5), base | transpose(7) }
+sus2(base)  = { base, base | transpose(2), base | transpose(7) }
+dim(base)   = { base, base | transpose(3), base | transpose(6) }
+aug(base)   = { base, base | transpose(4), base | transpose(8) }
+maj7(base)  = { major(base), base | transpose(11) }
+min7(base)  = { minor(base), base | transpose(10) }
+dom7(base)  = { major(base), base | transpose(10) }
+
+// --- Roman Numeral Numbered Chords ---
+I    = major(1)
+i    = minor(1)
+io   = dim(1)
+II   = major(2)
+ii   = minor(2)
+iio  = dim(2)
+III  = major(3)
+iii  = minor(3)
+iiio = dim(3)
+IV   = major(4)
+iv   = minor(4)
+ivo  = dim(4)
+V    = major(5)
+v    = minor(5)
+vo   = dim(5)
+VI   = major(6)
+vi   = minor(6)
+vio  = dim(6)
+VII  = major(7)
+vii  = minor(7)
+viio = dim(7)
+
+// --- C Chords ---
+Cmaj  = <C4, E4, G4>
+CM    = Cmaj
+Cmin  = <C4, Eb4, G4>
+Cm    = Cmin
+Cdim  = <C4, Eb4, Gb4>
+Caug  = <C4, E4, G#4>
+Csus4 = <C4, F4, G4>
+Csus  = Csus4
+Csus2 = <C4, D4, G4>
+Cdom7 = <C4, E4, G4, Bb4>
+Cmaj7 = <C4, E4, G4, B4>
+CM7   = Cmaj7
+Cmin7 = <C4, Eb4, G4, Bb4>
+Cm7   = Cmin7
+
+// --- Csharp Chords ---
+Csharpmaj  = <C#4, E#4, G#4>
+CsharpM    = Csharpmaj
+Csharpmin  = <C#4, E4, G#4>
+Csharpm    = Csharpmin
+Csharpdim  = <C#4, E4, G4>
+Csharpaug  = <C#4, E#4, A4>
+Csharpsus4 = <C#4, F#4, G#4>
+Csharpsus  = Csharpsus4
+Csharpsus2 = <C#4, D#4, G#4>
+Csharpdom7 = <C#4, E#4, G#4, B4>
+Csharpmaj7 = <C#4, E#4, G#4, B#4>
+CsharpM7   = Csharpmaj7
+Csharpmin7 = <C#4, E4, G#4, B4>
+Csharpm7   = Csharpmin7
+
+// --- Db Chords ---
+Dbmaj  = <Db4, F4, Ab4>
+DbM    = Dbmaj
+Dbmin  = <Db4, Fb4, Ab4>
+Dbm    = Dbmin
+Dbdim  = <Db4, Fb4, G4>
+Dbaug  = <Db4, F4, A4>
+Dbsus4 = <Db4, Gb4, Ab4>
+Dbsus  = Dbsus4
+Dbsus2 = <Db4, Eb4, Ab4>
+Dbdom7 = <Db4, F4, Ab4, Cb5>
+Dbmaj7 = <Db4, F4, Ab4, C5>
+DbM7   = Dbmaj7
+Dbmin7 = <Db4, Fb4, Ab4, Cb5>
+Dbm7   = Dbmin7
+
+// --- D Chords ---
+Dmaj  = <D4, F#4, A4>
+DM    = Dmaj
+Dmin  = <D4, F4, A4>
+Dm    = Dmin
+Ddim  = <D4, F4, Ab4>
+Daug  = <D4, F#4, A#4>
+Dsus4 = <D4, G4, A4>
+Dsus  = Dsus4
+Dsus2 = <D4, E4, A4>
+Ddom7 = <D4, F#4, A4, C5>
+Dmaj7 = <D4, F#4, A4, C#5>
+DM7   = Dmaj7
+Dmin7 = <D4, F4, A4, C5>
+Dm7   = Dmin7
+
+// --- Dsharp Chords ---
+Dsharpmaj  = <D#4, G4, A#4>
+DsharpM    = Dsharpmaj
+Dsharpmin  = <D#4, F#4, A#4>
+Dsharpm    = Dsharpmin
+Dsharpdim  = <D#4, F#4, A4>
+Dsharpaug  = <D#4, G4, B4>
+Dsharpsus4 = <D#4, G#4, A#4>
+Dsharpsus  = Dsharpsus4
+Dsharpsus2 = <D#4, E#4, A#4>
+Dsharpdom7 = <D#4, G4, A#4, C#5>
+Dsharpmaj7 = <D#4, G4, A#4, D5>
+DsharpM7   = Dsharpmaj7
+Dsharpmin7 = <D#4, F#4, A#4, C#5>
+Dsharpm7   = Dsharpmin7
+
+// --- Eb Chords ---
+Ebmaj  = <Eb4, G4, Bb4>
+EbM    = Ebmaj
+Ebmin  = <Eb4, Gb4, Bb4>
+Ebm    = Ebmin
+Ebdim  = <Eb4, Gb4, A4>
+Ebaug  = <Eb4, G4, B4>
+Ebsus4 = <Eb4, Ab4, Bb4>
+Ebsus  = Ebsus4
+Ebsus2 = <Eb4, F4, Bb4>
+Ebdom7 = <Eb4, G4, Bb4, Db5>
+Ebmaj7 = <Eb4, G4, Bb4, D5>
+EbM7   = Ebmaj7
+Ebmin7 = <Eb4, Gb4, Bb4, Db5>
+Ebm7   = Ebmin7
+
+// --- E Chords ---
+Emaj  = <E4, G#4, B4>
+EM    = Emaj
+Emin  = <E4, G4, B4>
+Em    = Emin
+Edim  = <E4, G4, Bb4>
+Eaug  = <E4, G#4, B#4>
+Esus4 = <E4, A4, B4>
+Esus  = Esus4
+Esus2 = <E4, F#4, B4>
+Edom7 = <E4, G#4, B4, D5>
+Emaj7 = <E4, G#4, B4, D#5>
+EM7   = Emaj7
+Emin7 = <E4, G4, B4, D5>
+Em7   = Emin7
+
+// --- F Chords ---
+Fmaj  = <F4, A4, C5>
+FM    = Fmaj
+Fmin  = <F4, Ab4, C5>
+Fm    = Fmin
+Fdim  = <F4, Ab4, Cb5>
+Faug  = <F4, A4, C#5>
+Fsus4 = <F4, Bb4, C5>
+Fsus  = Fsus4
+Fsus2 = <F4, G4, C5>
+Fdom7 = <F4, A4, C5, Eb5>
+Fmaj7 = <F4, A4, C5, E5>
+FM7   = Fmaj7
+Fmin7 = <F4, Ab4, C5, Eb5>
+Fm7   = Fmin7
+
+// --- Fsharp Chords ---
+Fsharpmaj  = <F#4, A#4, C#5>
+FsharpM    = Fsharpmaj
+Fsharpmin  = <F#4, A4, C#5>
+Fsharpm    = Fsharpmin
+Fsharpdim  = <F#4, A4, C5>
+Fsharpaug  = <F#4, A#4, D5>
+Fsharpsus4 = <F#4, B4, C#5>
+Fsharpsus  = Fsharpsus4
+Fsharpsus2 = <F#4, G#4, C#5>
+Fsharpdom7 = <F#4, A#4, C#5, E5>
+Fsharpmaj7 = <F#4, A#4, C#5, E#5>
+FsharpM7   = Fsharpmaj7
+Fsharpmin7 = <F#4, A4, C#5, E5>
+Fsharpm7   = Fsharpmin7
+
+// --- Gb Chords ---
+Gbmaj  = <Gb4, Bb4, Db5>
+GbM    = Gbmaj
+Gbmin  = <Gb4, A4, Db5>
+Gbm    = Gbmin
+Gbdim  = <Gb4, A4, C5>
+Gbaug  = <Gb4, Bb4, D5>
+Gbsus4 = <Gb4, Cb5, Db5>
+Gbsus  = Gbsus4
+Gbsus2 = <Gb4, Ab4, Db5>
+Gbdom7 = <Gb4, Bb4, Db5, Fb5>
+Gbmaj7 = <Gb4, Bb4, Db5, F5>
+GbM7   = Gbmaj7
+Gbmin7 = <Gb4, A4, Db5, Fb5>
+Gbm7   = Gbmin7
+
+// --- G Chords ---
+Gmaj  = <G4, B4, D5>
+GM    = Gmaj
+Gmin  = <G4, Bb4, D5>
+Gm    = Gmin
+Gdim  = <G4, Bb4, Db5>
+Gaug  = <G4, B4, D#5>
+Gsus4 = <G4, C5, D5>
+Gsus  = Gsus4
+Gsus2 = <G4, A4, D5>
+Gdom7 = <G4, B4, D5, F5>
+Gmaj7 = <G4, B4, D5, F#5>
+GM7   = Gmaj7
+Gmin7 = <G4, Bb4, D5, F5>
+Gm7   = Gmin7
+
+// --- Gsharp Chords ---
+Gsharpmaj  = <G#4, B#4, D#5>
+GsharpM    = Gsharpmaj
+Gsharpmin  = <G#4, B4, D#5>
+Gsharpm    = Gsharpmin
+Gsharpdim  = <G#4, B4, D5>
+Gsharpaug  = <G#4, B#4, E5>
+Gsharpsus4 = <G#4, C#5, D#5>
+Gsharpsus  = Gsharpsus4
+Gsharpsus2 = <G#4, A#4, D#5>
+Gsharpdom7 = <G#4, B#4, D#5, F#5>
+Gsharpmaj7 = <G#4, B#4, D#5, G5>
+GsharpM7   = Gsharpmaj7
+Gsharpmin7 = <G#4, B4, D#5, F#5>
+Gsharpm7   = Gsharpmin7
+
+// --- Ab Chords ---
+Abmaj  = <Ab4, C5, Eb5>
+AbM    = Abmaj
+Abmin  = <Ab4, Cb5, Eb5>
+Abm    = Abmin
+Abdim  = <Ab4, Cb5, D5>
+Abaug  = <Ab4, C5, E5>
+Absus4 = <Ab4, Db5, Eb5>
+Absus  = Absus4
+Absus2 = <Ab4, Bb4, Eb5>
+Abdom7 = <Ab4, C5, Eb5, Gb5>
+Abmaj7 = <Ab4, C5, Eb5, G5>
+AbM7   = Abmaj7
+Abmin7 = <Ab4, Cb5, Eb5, Gb5>
+Abm7   = Abmin7
+
+// --- A Chords ---
+Amaj  = <A4, C#5, E5>
+AM    = Amaj
+Amin  = <A4, C5, E5>
+Am    = Amin
+Adim  = <A4, C5, Eb5>
+Aaug  = <A4, C#5, E#5>
+Asus4 = <A4, D5, E5>
+Asus  = Asus4
+Asus2 = <A4, B4, E5>
+Adom7 = <A4, C#5, E5, G5>
+Amaj7 = <A4, C#5, E5, G#5>
+AM7   = Amaj7
+Amin7 = <A4, C5, E5, G5>
+Am7   = Amin7
+
+// --- Asharp Chords ---
+Asharpmaj  = <A#4, D5, E#5>
+AsharpM    = Asharpmaj
+Asharpmin  = <A#4, C#5, E#5>
+Asharpm    = Asharpmin
+Asharpdim  = <A#4, C#5, E5>
+Asharpaug  = <A#4, D5, F#5>
+Asharpsus4 = <A#4, D#5, E#5>
+Asharpsus  = Asharpsus4
+Asharpsus2 = <A#4, B#4, E#5>
+Asharpdom7 = <A#4, D5, E#5, G#5>
+Asharpmaj7 = <A#4, D5, E#5, A5>
+AsharpM7   = Asharpmaj7
+Asharpmin7 = <A#4, C#5, E#5, G#5>
+Asharpm7   = Asharpmin7
+
+// --- Bb Chords ---
+Bbmaj  = <Bb4, D5, F5>
+BbM    = Bbmaj
+Bbmin  = <Bb4, Db5, F5>
+Bbm    = Bbmin
+Bbdim  = <Bb4, Db5, Fb5>
+Bbaug  = <Bb4, D5, F#5>
+Bbsus4 = <Bb4, Eb5, F5>
+Bbsus  = Bbsus4
+Bbsus2 = <Bb4, C5, F5>
+Bbdom7 = <Bb4, D5, F5, Ab5>
+Bbmaj7 = <Bb4, D5, F5, A5>
+BbM7   = Bbmaj7
+Bbmin7 = <Bb4, Db5, F5, Ab5>
+Bbm7   = Bbmin7
+
+// --- B Chords ---
+Bmaj  = <B4, D#5, F#5>
+BM    = Bmaj
+Bmin  = <B4, D5, F#5>
+Bm    = Bmin
+Bdim  = <B4, D5, F5>
+Baug  = <B4, D#5, G5>
+Bsus4 = <B4, E5, F#5>
+Bsus  = Bsus4
+Bsus2 = <B4, C#5, F#5>
+Bdom7 = <B4, D#5, F#5, A5>
+Bmaj7 = <B4, D#5, F#5, A#5>
+BM7   = Bmaj7
+Bmin7 = <B4, D5, F#5, A5>
+Bm7   = Bmin7

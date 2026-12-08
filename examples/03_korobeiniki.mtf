@@ -1,0 +1,209 @@
+// ============================================================================
+// Motif Example 03: "Korobeiniki" (Modern Synth Arrangement)
+// ============================================================================
+// An upbeat, progressive retro-synth arrangement of the 1861 Russian folk song
+// "Korobeiniki". Building on Examples 01 and 02, this example showcases:
+//   1. Standard Library Chords (`std.chords`): Roman-numeral chords (`i`,
+//      `iv`, `V`), chord voice-leading with `inversion()`, and `add_octave()`.
+//   2. Higher-Order `each()` Pipelines: Mapping reusable templates (`arp_bar`,
+//      `octave_bass`) across chord and root progressions.
+//   3. Default Parameters & Keyword Arguments: Calling `arp_bar` with defaults
+//      for energetic 16th-note patterns, or overriding `step=1/8, reps=1` for
+//      a half-speed lyrical sweep.
+//   4. Scale-Degree Accidentals: Using `7#` for the raised harmonic-minor
+//      leading tone inside a natural minor key.
+//   5. Relative Rests (`~/var`): Aligning a staggered percussion entrance in
+//      the intro without counting beats manually.
+//   6. Scoped Key Modulation (`key()`): Modulating the entire full arrangement
+//      from A minor up to B minor for the finale in a single pipeline stage,
+//      while absolute-pitch drums stay locked to their kit notes.
+// ============================================================================
+
+metadata: {
+  title: "Korobeiniki (Modern Synth Arrangement)",
+  composer: "Traditional (Russian Folk Song, 1861)",
+  version: "0.8",
+  key: "A",
+  scale: "minor",
+  tempo: 144           // Intro starts at 116 BPM and then sweeps up to 144 BPM
+}
+
+import std.chords
+import std.drums as d
+
+// ----------------------------------------------------------------------------
+// 1. Part-Wrapper & Pattern Templates
+// ----------------------------------------------------------------------------
+lead(x)       = x | part("lead") | instrument("square")        | volume("f")
+arp_synth(x)  = x | part("arp")  | instrument("sawtooth")      | volume("mp")
+pad(x)        = x | part("pad")  | instrument("pad3polysynth") | volume("mp")
+bass(x)       = x | part("bass") | instrument("synthbass1")    | volume("mf")
+percussion(x) = x | drums("electronickit")                     | volume("mf")
+
+// Driving 8th-note octave-jumping synth bass (default: 4 beats = 1 measure)
+octave_bass(root, reps=4) = [ root/8, root | shift_octave(1) ] * reps
+
+// Up-and-down chord arpeggio filling 1 measure (4 beats):
+//   - Defaults (`step=1/16, reps=2`): sparkling 16th-note chiptune arpeggio
+//   - Override (`step=1/8, reps=1`):  spacious half-speed 8th-note sweep
+arp_bar(chord, step=1/16, reps=2) = [
+  chords.add_octave(chord) | arpeggiate(step, direction="asc"),
+  chords.add_octave(chord) | arpeggiate(step, direction="desc")
+] * reps
+
+// ----------------------------------------------------------------------------
+// 2. Voice-Led Chords (Relative to Active Key)
+// ----------------------------------------------------------------------------
+// Using `std.chords` Roman numerals keeps harmony tied to the active key so
+// the later `key("B")` modulation shifts every chord automatically.
+// `inversion(-1)` keeps the chords clustered smoothly in the mid-register.
+i  = chords.i  | shift_octave(-1)
+V  = chords.V  | inversion(-1) | shift_octave(-1)
+iv = chords.iv | inversion(-1) | shift_octave(-1)
+
+// ----------------------------------------------------------------------------
+// 3. Melodic Themes (Scale Degrees in Minor, with 7# Leading Tone)
+// ----------------------------------------------------------------------------
+// In A minor (octave 4 = A4..G5): 1=A, 2=B, 3=C, 4=D, 5=E, 6=F, 7=G, 7#=G#
+// Theme A is an 8-bar melody made of two 4-bar phrases. Keeping both halves
+// separately lets the finale reprise the opening 4 bars before the outro.
+
+theme_A_pt1 = [
+  5@4/4, 2/8, 3, 4/4, 3/8, 2,         // Bar 1 (V)
+  1/4, 1/8, 3, 5/4, 4/8, 3,           // Bar 2 (i)
+  2/4., 3/8, 4/4, 5,                  // Bar 3 (V)
+  3/4, 1, 1, ~                        // Bar 4 (i)
+]
+
+theme_A_pt2 = [
+  ~/8, 4/4, 6/8, 1@5/4, 7@4/8, 6,     // Bar 5 (iv)
+  5/4., 3/8, 5/4, 4/8, 3,             // Bar 6 (i)
+  2/4, 2/8, 3, 4/4, 5,                // Bar 7 (V)
+  3/4, 1, 1, ~                        // Bar 8 (i)
+]
+
+theme_A = [ theme_A_pt1, theme_A_pt2 ]
+
+theme_B = [
+  5@4/2, 3,                           // Bar 1 (i)
+  4/2, 2,                             // Bar 2 (V)
+  3/2, 1,                             // Bar 3 (i)
+  7#@3/2, 2@4/4, ~,                   // Bar 4 (V - raised leading tone 7#)
+  5@4/2, 3,                           // Bar 5 (i)
+  4/2, 2,                             // Bar 6 (V)
+  3/4, 5, 1@5/2,                      // Bar 7 (i)
+  7#@4/2., ~/4                        // Bar 8 (V - dramatic suspension)
+]
+
+// ----------------------------------------------------------------------------
+// 4. Bass & Arpeggio Patterns via `each()`
+// ----------------------------------------------------------------------------
+// Applying `each()` maps our single-measure templates across 4-bar and 8-bar
+// progressions in one line.
+bass_A_pt1 = [ 5@1, 1@2, 5@1, 1@2 ] | each(octave_bass)
+bass_A_pt2 = [ 4@2, 1@2, 5@1, 1@2 ] | each(octave_bass)
+bass_A     = [ bass_A_pt1, bass_A_pt2 ]
+bass_B     = [ 1@2, 5@1 ] * 4       | each(octave_bass)
+
+arp_A_pt1 = [ V, i, V, i ]  | each(arp_bar)
+arp_A_pt2 = [ iv, i, V, i ] | each(arp_bar)
+
+arp_B = [ i, V ] * 4 | each(arp_bar, step=1/8, reps=1)
+
+pad_B = [ i/1, V ] * 4 | roll(1/32)
+
+// ----------------------------------------------------------------------------
+// 5. Electronic Percussion
+// ----------------------------------------------------------------------------
+drum_buildup = {
+  [ d.kick/4 * 4, d.kick/8 * 8 ],
+  [ ~/1, ~/2, d.electric_snare/8 * 4 ],
+  [ d.closed_hi_hat/8 * 12, d.open_hi_hat/4, d.crash_cymbal/4 ]
+}
+
+drum_groove = {
+  [ d.kick/4, ~, d.kick, ~ ],
+  [ ~/4, d.electric_snare, ~, d.electric_snare ],
+  [ d.closed_hi_hat/8 ] * 8
+}
+
+drum_fill = {
+  [ d.kick/4, ~, d.kick, d.kick/8, d.kick ],
+  [ ~/4, d.electric_snare, ~/8, d.electric_snare,
+    d.high_tom/16, d.hi_mid_tom, d.low_tom, d.low_floor_tom ],
+  [ d.closed_hi_hat/8 * 4, d.crash_cymbal/2 ]
+}
+
+// ----------------------------------------------------------------------------
+// 6. Progressive Song Sections
+// ----------------------------------------------------------------------------
+// Intro (4 bars): Rolled synth pad accelerates from 116 to 144 BPM while
+// electronic drums enter halfway through using a relative rest (`~/...`).
+intro_first_half = [ i/1, V/1 ]
+intro_chords     = [ intro_first_half, iv/1, V/1 ]
+
+intro = {
+  pad(intro_chords | roll(1/32)) | crescendo("p", "mf"),
+  percussion([ ~/intro_first_half, drum_buildup ]) | crescendo("p", "mf")
+} | accelerando(116, 144)
+
+// Section 1 (8 bars): Sparse chiptune opening - square lead + synth bass
+section_A_minimal = {
+  lead(theme_A),
+  bass(bass_A)
+}
+
+// Section 2 (8 bars): Full arrangement - 16th-note arps & drums join in.
+// Built from two 4-bar halves so `section_A_pt1` can be reused in the finale.
+section_A_pt1 = {
+  lead(theme_A_pt1),
+  arp_synth(arp_A_pt1),
+  bass(bass_A_pt1),
+  percussion(drum_groove * 4)
+}
+
+section_A_pt2 = {
+  lead(theme_A_pt2),
+  arp_synth(arp_A_pt2),
+  bass(bass_A_pt2),
+  percussion([ drum_groove * 3, drum_fill ])
+}
+
+section_A_full = [ section_A_pt1, section_A_pt2 ]
+
+// Section 3 (8 bars): Lyrical B section - rolled synth pad & half-speed arps
+section_B = {
+  lead(theme_B),
+  arp_synth(arp_B),
+  pad(pad_B) | crescendo("mp", "mf"),
+  bass(bass_B),
+  percussion([ drum_groove * 7, drum_fill ])
+}
+
+// Outro (2 bars): Closing cadence with a ritardando and concluding fermata
+outro = {
+  lead([ 3@4/8, 2, 1, 7#@3, 1@4/2, 1/1 ]),
+  pad([ V/2, i/2, i/1 | roll(1/32) ]),
+  bass([ 5@1/2, 1@2/2, 1@2/1 ]),
+  percussion({
+    [ d.kick/4, ~, d.kick, ~, d.kick/1 ],
+    [ ~/4, d.electric_snare, ~, d.electric_snare, ~/1 ],
+    [ d.closed_hi_hat/8 * 8, d.crash_cymbal/1 ]
+  })
+} | ritardando(126, 116) | fermata(3/2)
+
+// Finale (12 bars + 2-bar outro): A single scoped `key("B")` modulates the
+// full 8-bar Theme A, a 4-bar reprise of its opening half, and the outro from
+// A minor up to B minor while keeping absolute drum pitches locked in place.
+finale = [ section_A_full, section_A_pt1 | rit(144, 126), outro ] | key("B")
+
+// ----------------------------------------------------------------------------
+// 7. Final Arrangement
+// ----------------------------------------------------------------------------
+main = [
+  intro,
+  section_A_minimal,
+  section_A_full,
+  section_B,
+  finale
+]

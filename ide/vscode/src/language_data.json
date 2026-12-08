@@ -1,0 +1,1042 @@
+{
+  "BUILTIN_DOCS": {
+    "transpose": {
+      "signature": "transpose(steps)",
+      "description": "Transposes pitches by a number of semitones (positive or negative).",
+      "example": "C4 | transpose(2) // Resolves to D4"
+    },
+    "volume": {
+      "signature": "volume(value)",
+      "description": "Sets the volume (0-127) or dynamic marking string (e.g., \"ppp\"-\"fff\").",
+      "example": "C4 | volume(\"ff\")\nC4 | volume(value=100)"
+    },
+    "part": {
+      "signature": "part(name)",
+      "description": "Assigns the passage to a named string part (e.g., \"melody\", \"drums\") or integer part index.",
+      "example": "C4 | part(\"melody\")\nC4 | part(name=\"drums\")"
+    },
+    "instrument": {
+      "signature": "instrument(name)",
+      "description": "Sets the General MIDI instrument program change using a recognized GM instrument name or program number (0-127).",
+      "example": "C4 | instrument(\"violin\")\nC4 | instrument(name=\"powerkit\")"
+    },
+    "drums": {
+      "signature": "drums([kit])",
+      "description": "Shorthand for part(\"drums\") with an optional General MIDI drum kit name or program number.",
+      "example": "[d.kick/4, d.snare/4] | drums()\n[d.kick/4, d.snare/4] | drums(kit=\"powerkit\")"
+    },
+    "sustain": {
+      "signature": "sustain([enabled])",
+      "description": "Enables the sustain pedal over the duration of the passage (enabled by default; pass 0 to disable or 1 to enable).",
+      "example": "[C4, E4, G4] | sustain()\n[C4, E4, G4] | sustain(1)\n[C4, E4, G4] | sustain(enabled=0)"
+    },
+    "crescendo": {
+      "signature": "crescendo([start,] end)",
+      "description": "Linearly sweeps volume across the passage to end (or from start to end) using 0-127 values or dynamic markings.",
+      "example": "[C4, E4, G4] | crescendo(\"ff\")\n[C4, E4, G4] | crescendo(\"p\", \"ff\")"
+    },
+    "decrescendo": {
+      "signature": "decrescendo([start,] end)",
+      "description": "Linearly sweeps volume across the passage to end (or from start to end) using 0-127 values or dynamic markings.",
+      "example": "[C4, E4, G4] | decrescendo(\"p\")\n[C4, E4, G4] | decrescendo(\"ff\", \"p\")"
+    },
+    "diminuendo": {
+      "signature": "diminuendo([start,] end)",
+      "description": "Alias for decrescendo().",
+      "example": "[C4, E4, G4] | diminuendo(\"p\")"
+    },
+    "tempo": {
+      "signature": "tempo(bpm)",
+      "description": "Sets the playback tempo in beats per minute.",
+      "example": "C4 | tempo(120)"
+    },
+    "accelerando": {
+      "signature": "accelerando([start,] end)",
+      "description": "Linearly sweeps the tempo across the passage to end BPM (or from start to end BPM).",
+      "example": "[C4, E4, G4] | accelerando(160)\n[C4, E4, G4] | accelerando(120, 160)"
+    },
+    "ritardando": {
+      "signature": "ritardando([start,] end)",
+      "description": "Linearly sweeps the tempo across the passage to end BPM (or from start to end BPM).",
+      "example": "[C4, E4, G4] | ritardando(80)\n[C4, E4, G4] | ritardando(120, 80)"
+    },
+    "rit": {
+      "signature": "rit([start,] end)",
+      "description": "Alias for ritardando().",
+      "example": "[C4, E4, G4] | rit(80)"
+    },
+    "fermata": {
+      "signature": "fermata([multiplier])",
+      "description": "Stretches the duration of notes/rests at the end of the passage by an integer or rational multiplier (default 2).",
+      "example": "C4 | fermata(3/2)\nC4 | fermata(multiplier=3/2)"
+    },
+    "key": {
+      "signature": "key([tonic][, scale])",
+      "description": "Evaluates the passage in a scoped key and/or scale (must appear at the start of a pipeline before post-evaluation transforms) and emits KeyChangeEvents.",
+      "example": "chorus | key(\"Eb\")\nbridge | key(\"D\", \"minor\")\nbridge | key(scale=\"minor\")"
+    },
+    "each": {
+      "signature": "each(fn, ...args)",
+      "description": "Applies a template or built-in function to each element of a sequence or superposition. Supports positional and keyword arguments forwarded to fn.",
+      "example": "[C4, E4, G4] | each(transpose, 2)\n[C4, E4, G4] | each(arpeggiate, direction=\"desc\")"
+    },
+    "inversion": {
+      "signature": "inversion(inversions)",
+      "description": "Inverts simultaneous chord notes by shifting the lowest note up an octave (inversions > 0) or highest note down an octave (inversions < 0), |inversions| times.",
+      "example": "<C4, E4, G4> | inversion(1)"
+    },
+    "shift_octave": {
+      "signature": "shift_octave(octaves)",
+      "description": "Shifts all notes in the passage relatively by a whole number of octaves (positive or negative, i.e., octaves * 12 semitones).",
+      "example": "C4 | shift_octave(1) // Resolves to C5\n<C4, E4, G4> | shift_octave(-1) // Resolves to <C3, E3, G3>"
+    },
+    "arpeggiate": {
+      "signature": "arpeggiate([step][, direction])",
+      "description": "Spreads notes out sequentially by step duration (or evenly across the passage duration) in ascending (\"asc\" / \"up\") or descending (\"desc\" / \"down\") pitch order.",
+      "example": "<C4, E4, G4> | arpeggiate(1/8)\n<C4, E4, G4> | arpeggiate(direction=\"desc\")"
+    },
+    "roll": {
+      "signature": "roll(delay[, direction])",
+      "description": "Staggers simultaneous chord notes by delay while preserving the chord end time (\"asc\" / \"up\" or \"desc\" / \"down\").",
+      "example": "<C4, E4, G4> | roll(1/64)\n<C4, E4, G4> | roll(1/64, direction=\"desc\")"
+    }
+  },
+  "BUILTIN_COMPLETIONS": [
+    {
+      "name": "transpose",
+      "desc": "Transpose pitches by a number of semitones"
+    },
+    {
+      "name": "volume",
+      "desc": "Set volume (0-127) or dynamic marking (e.g. \"mp\", \"ff\")"
+    },
+    {
+      "name": "part",
+      "desc": "Assign passage to a named or indexed part"
+    },
+    {
+      "name": "instrument",
+      "desc": "Set GM instrument program change"
+    },
+    {
+      "name": "drums",
+      "desc": "Assign passage to drums part with optional drum kit"
+    },
+    {
+      "name": "sustain",
+      "desc": "Enable or disable sustain pedal ([0|1])"
+    },
+    {
+      "name": "crescendo",
+      "desc": "Smoothly increase volume over a passage"
+    },
+    {
+      "name": "decrescendo",
+      "desc": "Smoothly decrease volume over a passage"
+    },
+    {
+      "name": "diminuendo",
+      "desc": "Alias for decrescendo()"
+    },
+    {
+      "name": "tempo",
+      "desc": "Set tempo in BPM"
+    },
+    {
+      "name": "accelerando",
+      "desc": "Sweep tempo faster over a passage"
+    },
+    {
+      "name": "ritardando",
+      "desc": "Sweep tempo slower over a passage"
+    },
+    {
+      "name": "rit",
+      "desc": "Alias for ritardando()"
+    },
+    {
+      "name": "fermata",
+      "desc": "Stretch notes/rests at the end of a passage"
+    },
+    {
+      "name": "key",
+      "desc": "Evaluate passage in a scoped key and/or scale"
+    },
+    {
+      "name": "each",
+      "desc": "Apply function or template to each element of a collection"
+    },
+    {
+      "name": "inversion",
+      "desc": "Invert pitches of a chord"
+    },
+    {
+      "name": "shift_octave",
+      "desc": "Shift all pitches up or down by whole octaves"
+    },
+    {
+      "name": "arpeggiate",
+      "desc": "Spread out notes of chords sequentially"
+    },
+    {
+      "name": "roll",
+      "desc": "Stagger notes of a chord"
+    }
+  ],
+  "METADATA_KEYS": [
+    {
+      "name": "key",
+      "desc": "Tonic key signature (e.g. \"C\", \"F#\", \"Bb\")",
+      "snippet": "key: \"${1:C}\","
+    },
+    {
+      "name": "scale",
+      "desc": "Scale name (e.g. \"major\", \"minor\", \"dorian\")",
+      "snippet": "scale: \"${1:major}\","
+    },
+    {
+      "name": "tempo",
+      "desc": "Initial tempo in BPM (e.g. 120)",
+      "snippet": "tempo: ${1:120},"
+    },
+    {
+      "name": "octave",
+      "desc": "Initial default octave (e.g. 4)",
+      "snippet": "octave: ${1:4},"
+    },
+    {
+      "name": "duration",
+      "desc": "Initial default note duration (e.g. 1/4)",
+      "snippet": "duration: ${1:1/4},"
+    },
+    {
+      "name": "volume",
+      "desc": "Initial volume (0-127) or dynamic marking (e.g. \"mf\")",
+      "snippet": "volume: ${1:\"mf\"},"
+    },
+    {
+      "name": "part",
+      "desc": "Initial part name or index (e.g. \"melody\")",
+      "snippet": "part: \"${1:melody}\","
+    }
+  ],
+  "DEFAULT_PITCH_OFFSETS": {
+    "C": 0,
+    "C#": 1,
+    "Db": 1,
+    "D": 2,
+    "D#": 3,
+    "Eb": 3,
+    "E": 4,
+    "F": 5,
+    "F#": 6,
+    "Gb": 6,
+    "G": 7,
+    "G#": 8,
+    "Ab": 8,
+    "A": 9,
+    "A#": 10,
+    "Bb": 10,
+    "B": 11
+  },
+  "DEFAULT_SCALES": {
+    "major": [
+      0,
+      2,
+      4,
+      5,
+      7,
+      9,
+      11
+    ],
+    "minor": [
+      0,
+      2,
+      3,
+      5,
+      7,
+      8,
+      10
+    ],
+    "natural_minor": [
+      0,
+      2,
+      3,
+      5,
+      7,
+      8,
+      10
+    ],
+    "harmonic_minor": [
+      0,
+      2,
+      3,
+      5,
+      7,
+      8,
+      11
+    ],
+    "melodic_minor": [
+      0,
+      2,
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "dorian": [
+      0,
+      2,
+      3,
+      5,
+      7,
+      9,
+      10
+    ],
+    "phrygian": [
+      0,
+      1,
+      3,
+      5,
+      7,
+      8,
+      10
+    ],
+    "lydian": [
+      0,
+      2,
+      4,
+      6,
+      7,
+      9,
+      11
+    ],
+    "mixolydian": [
+      0,
+      2,
+      4,
+      5,
+      7,
+      9,
+      10
+    ],
+    "locrian": [
+      0,
+      1,
+      3,
+      5,
+      6,
+      8,
+      10
+    ],
+    "pentatonic_major": [
+      0,
+      2,
+      4,
+      7,
+      9
+    ],
+    "pentatonic_minor": [
+      0,
+      3,
+      5,
+      7,
+      10
+    ]
+  },
+  "GM_INSTRUMENT_ENTRIES": [
+    {
+      "name": "acousticgrandpiano",
+      "displayName": "Acoustic Grand Piano",
+      "program": 0
+    },
+    {
+      "name": "brightacousticpiano",
+      "displayName": "Bright Acoustic Piano",
+      "program": 1
+    },
+    {
+      "name": "electricgrandpiano",
+      "displayName": "Electric Grand Piano",
+      "program": 2
+    },
+    {
+      "name": "honkytonkpiano",
+      "displayName": "Honky-Tonk Piano",
+      "program": 3
+    },
+    {
+      "name": "electricpiano1",
+      "displayName": "Electric Piano 1",
+      "program": 4
+    },
+    {
+      "name": "electricpiano2",
+      "displayName": "Electric Piano 2",
+      "program": 5
+    },
+    {
+      "name": "harpsichord",
+      "displayName": "Harpsichord",
+      "program": 6
+    },
+    {
+      "name": "clavinet",
+      "displayName": "Clavinet",
+      "program": 7
+    },
+    {
+      "name": "celesta",
+      "displayName": "Celesta",
+      "program": 8
+    },
+    {
+      "name": "glockenspiel",
+      "displayName": "Glockenspiel",
+      "program": 9
+    },
+    {
+      "name": "musicbox",
+      "displayName": "Music Box",
+      "program": 10
+    },
+    {
+      "name": "vibraphone",
+      "displayName": "Vibraphone",
+      "program": 11
+    },
+    {
+      "name": "marimba",
+      "displayName": "Marimba",
+      "program": 12
+    },
+    {
+      "name": "xylophone",
+      "displayName": "Xylophone",
+      "program": 13
+    },
+    {
+      "name": "tubularbells",
+      "displayName": "Tubular Bells",
+      "program": 14
+    },
+    {
+      "name": "dulcimer",
+      "displayName": "Dulcimer",
+      "program": 15
+    },
+    {
+      "name": "drawbarorgan",
+      "displayName": "Drawbar Organ",
+      "program": 16
+    },
+    {
+      "name": "percussiveorgan",
+      "displayName": "Percussive Organ",
+      "program": 17
+    },
+    {
+      "name": "rockorgan",
+      "displayName": "Rock Organ",
+      "program": 18
+    },
+    {
+      "name": "churchorgan",
+      "displayName": "Church Organ",
+      "program": 19
+    },
+    {
+      "name": "reedorgan",
+      "displayName": "Reed Organ",
+      "program": 20
+    },
+    {
+      "name": "accordion",
+      "displayName": "Accordion",
+      "program": 21
+    },
+    {
+      "name": "harmonica",
+      "displayName": "Harmonica",
+      "program": 22
+    },
+    {
+      "name": "tangoaccordion",
+      "displayName": "Tango Accordion",
+      "program": 23
+    },
+    {
+      "name": "nylonguitar",
+      "displayName": "Acoustic Guitar Nylon",
+      "program": 24
+    },
+    {
+      "name": "steelguitar",
+      "displayName": "Acoustic Guitar Steel",
+      "program": 25
+    },
+    {
+      "name": "jazzguitar",
+      "displayName": "Electric Guitar Jazz",
+      "program": 26
+    },
+    {
+      "name": "cleanguitar",
+      "displayName": "Electric Guitar Clean",
+      "program": 27
+    },
+    {
+      "name": "mutedguitar",
+      "displayName": "Electric Guitar Muted",
+      "program": 28
+    },
+    {
+      "name": "overdrivenguitar",
+      "displayName": "Overdriven Guitar",
+      "program": 29
+    },
+    {
+      "name": "distortionguitar",
+      "displayName": "Distortion Guitar",
+      "program": 30
+    },
+    {
+      "name": "guitarharmonics",
+      "displayName": "Guitar Harmonics",
+      "program": 31
+    },
+    {
+      "name": "acousticbass",
+      "displayName": "Acoustic Bass",
+      "program": 32
+    },
+    {
+      "name": "fingerbass",
+      "displayName": "Electric Bass Finger",
+      "program": 33
+    },
+    {
+      "name": "pickbass",
+      "displayName": "Electric Bass Pick",
+      "program": 34
+    },
+    {
+      "name": "fretlessbass",
+      "displayName": "Fretless Bass",
+      "program": 35
+    },
+    {
+      "name": "slapbass1",
+      "displayName": "Slap Bass 1",
+      "program": 36
+    },
+    {
+      "name": "slapbass2",
+      "displayName": "Slap Bass 2",
+      "program": 37
+    },
+    {
+      "name": "synthbass1",
+      "displayName": "Synth Bass 1",
+      "program": 38
+    },
+    {
+      "name": "synthbass2",
+      "displayName": "Synth Bass 2",
+      "program": 39
+    },
+    {
+      "name": "violin",
+      "displayName": "Violin",
+      "program": 40
+    },
+    {
+      "name": "viola",
+      "displayName": "Viola",
+      "program": 41
+    },
+    {
+      "name": "cello",
+      "displayName": "Cello",
+      "program": 42
+    },
+    {
+      "name": "contrabass",
+      "displayName": "Contrabass Double Bass",
+      "program": 43
+    },
+    {
+      "name": "tremolostrings",
+      "displayName": "Tremolo Strings",
+      "program": 44
+    },
+    {
+      "name": "pizzicato",
+      "displayName": "Pizzicato Strings",
+      "program": 45
+    },
+    {
+      "name": "harp",
+      "displayName": "Orchestral Harp",
+      "program": 46
+    },
+    {
+      "name": "timpani",
+      "displayName": "Timpani",
+      "program": 47
+    },
+    {
+      "name": "strings",
+      "displayName": "String Ensemble 1",
+      "program": 48
+    },
+    {
+      "name": "stringensemble2",
+      "displayName": "String Ensemble 2",
+      "program": 49
+    },
+    {
+      "name": "synthstrings1",
+      "displayName": "Synth Strings 1",
+      "program": 50
+    },
+    {
+      "name": "synthstrings2",
+      "displayName": "Synth Strings 2",
+      "program": 51
+    },
+    {
+      "name": "choir",
+      "displayName": "Choir Aahs",
+      "program": 52
+    },
+    {
+      "name": "voiceoohs",
+      "displayName": "Voice Oohs",
+      "program": 53
+    },
+    {
+      "name": "synthvoice",
+      "displayName": "Synth Voice",
+      "program": 54
+    },
+    {
+      "name": "orchestrahit",
+      "displayName": "Orchestra Hit",
+      "program": 55
+    },
+    {
+      "name": "trumpet",
+      "displayName": "Trumpet",
+      "program": 56
+    },
+    {
+      "name": "trombone",
+      "displayName": "Trombone",
+      "program": 57
+    },
+    {
+      "name": "tuba",
+      "displayName": "Tuba",
+      "program": 58
+    },
+    {
+      "name": "mutedtrumpet",
+      "displayName": "Muted Trumpet",
+      "program": 59
+    },
+    {
+      "name": "frenchhorn",
+      "displayName": "French Horn",
+      "program": 60
+    },
+    {
+      "name": "brass",
+      "displayName": "Brass Section",
+      "program": 61
+    },
+    {
+      "name": "synthbrass1",
+      "displayName": "Synth Brass 1",
+      "program": 62
+    },
+    {
+      "name": "synthbrass2",
+      "displayName": "Synth Brass 2",
+      "program": 63
+    },
+    {
+      "name": "sopranosax",
+      "displayName": "Soprano Sax",
+      "program": 64
+    },
+    {
+      "name": "altosax",
+      "displayName": "Alto Sax",
+      "program": 65
+    },
+    {
+      "name": "tenorsax",
+      "displayName": "Tenor Sax",
+      "program": 66
+    },
+    {
+      "name": "baritonesax",
+      "displayName": "Baritone Sax",
+      "program": 67
+    },
+    {
+      "name": "oboe",
+      "displayName": "Oboe",
+      "program": 68
+    },
+    {
+      "name": "englishhorn",
+      "displayName": "English Horn",
+      "program": 69
+    },
+    {
+      "name": "bassoon",
+      "displayName": "Bassoon",
+      "program": 70
+    },
+    {
+      "name": "clarinet",
+      "displayName": "Clarinet",
+      "program": 71
+    },
+    {
+      "name": "piccolo",
+      "displayName": "Piccolo",
+      "program": 72
+    },
+    {
+      "name": "flute",
+      "displayName": "Flute",
+      "program": 73
+    },
+    {
+      "name": "recorder",
+      "displayName": "Recorder",
+      "program": 74
+    },
+    {
+      "name": "panflute",
+      "displayName": "Pan Flute",
+      "program": 75
+    },
+    {
+      "name": "blownbottle",
+      "displayName": "Blown Bottle",
+      "program": 76
+    },
+    {
+      "name": "shakuhachi",
+      "displayName": "Shakuhachi",
+      "program": 77
+    },
+    {
+      "name": "whistle",
+      "displayName": "Whistle",
+      "program": 78
+    },
+    {
+      "name": "ocarina",
+      "displayName": "Ocarina",
+      "program": 79
+    },
+    {
+      "name": "square",
+      "displayName": "Lead 1 Square",
+      "program": 80
+    },
+    {
+      "name": "sawtooth",
+      "displayName": "Lead 2 Sawtooth",
+      "program": 81
+    },
+    {
+      "name": "lead3calliope",
+      "displayName": "Lead 3 Calliope",
+      "program": 82
+    },
+    {
+      "name": "lead4chiff",
+      "displayName": "Lead 4 Chiff",
+      "program": 83
+    },
+    {
+      "name": "lead5charang",
+      "displayName": "Lead 5 Charang",
+      "program": 84
+    },
+    {
+      "name": "lead6voice",
+      "displayName": "Lead 6 Voice",
+      "program": 85
+    },
+    {
+      "name": "lead7fifths",
+      "displayName": "Lead 7 Fifths",
+      "program": 86
+    },
+    {
+      "name": "lead8basslead",
+      "displayName": "Lead 8 Bass Lead",
+      "program": 87
+    },
+    {
+      "name": "pad1newage",
+      "displayName": "Pad 1 New Age",
+      "program": 88
+    },
+    {
+      "name": "warmpad",
+      "displayName": "Pad 2 Warm",
+      "program": 89
+    },
+    {
+      "name": "pad3polysynth",
+      "displayName": "Pad 3 Polysynth",
+      "program": 90
+    },
+    {
+      "name": "pad4choir",
+      "displayName": "Pad 4 Choir",
+      "program": 91
+    },
+    {
+      "name": "pad5bowed",
+      "displayName": "Pad 5 Bowed",
+      "program": 92
+    },
+    {
+      "name": "pad6metallic",
+      "displayName": "Pad 6 Metallic",
+      "program": 93
+    },
+    {
+      "name": "pad7halo",
+      "displayName": "Pad 7 Halo",
+      "program": 94
+    },
+    {
+      "name": "pad8sweep",
+      "displayName": "Pad 8 Sweep",
+      "program": 95
+    },
+    {
+      "name": "fx1rain",
+      "displayName": "FX 1 Rain",
+      "program": 96
+    },
+    {
+      "name": "fx2soundtrack",
+      "displayName": "FX 2 Soundtrack",
+      "program": 97
+    },
+    {
+      "name": "fx3crystal",
+      "displayName": "FX 3 Crystal",
+      "program": 98
+    },
+    {
+      "name": "fx4atmosphere",
+      "displayName": "FX 4 Atmosphere",
+      "program": 99
+    },
+    {
+      "name": "fx5brightness",
+      "displayName": "FX 5 Brightness",
+      "program": 100
+    },
+    {
+      "name": "fx6goblins",
+      "displayName": "FX 6 Goblins",
+      "program": 101
+    },
+    {
+      "name": "fx7echoes",
+      "displayName": "FX 7 Echoes",
+      "program": 102
+    },
+    {
+      "name": "fx8scifi",
+      "displayName": "FX 8 Sci-Fi",
+      "program": 103
+    },
+    {
+      "name": "sitar",
+      "displayName": "Sitar",
+      "program": 104
+    },
+    {
+      "name": "banjo",
+      "displayName": "Banjo",
+      "program": 105
+    },
+    {
+      "name": "shamisen",
+      "displayName": "Shamisen",
+      "program": 106
+    },
+    {
+      "name": "koto",
+      "displayName": "Koto",
+      "program": 107
+    },
+    {
+      "name": "kalimba",
+      "displayName": "Kalimba",
+      "program": 108
+    },
+    {
+      "name": "bagpipe",
+      "displayName": "Bagpipe",
+      "program": 109
+    },
+    {
+      "name": "fiddle",
+      "displayName": "Fiddle",
+      "program": 110
+    },
+    {
+      "name": "shanai",
+      "displayName": "Shanai",
+      "program": 111
+    },
+    {
+      "name": "tinklebell",
+      "displayName": "Tinkle Bell",
+      "program": 112
+    },
+    {
+      "name": "agogo",
+      "displayName": "Agogo",
+      "program": 113
+    },
+    {
+      "name": "steeldrums",
+      "displayName": "Steel Drums",
+      "program": 114
+    },
+    {
+      "name": "woodblock",
+      "displayName": "Woodblock",
+      "program": 115
+    },
+    {
+      "name": "taikodrum",
+      "displayName": "Taiko Drum",
+      "program": 116
+    },
+    {
+      "name": "melodictom",
+      "displayName": "Melodic Tom",
+      "program": 117
+    },
+    {
+      "name": "synthdrum",
+      "displayName": "Synth Drum",
+      "program": 118
+    },
+    {
+      "name": "reversecymbal",
+      "displayName": "Reverse Cymbal",
+      "program": 119
+    },
+    {
+      "name": "guitarfretnoise",
+      "displayName": "Guitar Fret Noise",
+      "program": 120
+    },
+    {
+      "name": "breathnoise",
+      "displayName": "Breath Noise",
+      "program": 121
+    },
+    {
+      "name": "seashore",
+      "displayName": "Seashore",
+      "program": 122
+    },
+    {
+      "name": "birdtweet",
+      "displayName": "Bird Tweet",
+      "program": 123
+    },
+    {
+      "name": "telephonering",
+      "displayName": "Telephone Ring",
+      "program": 124
+    },
+    {
+      "name": "helicopter",
+      "displayName": "Helicopter",
+      "program": 125
+    },
+    {
+      "name": "applause",
+      "displayName": "Applause",
+      "program": 126
+    },
+    {
+      "name": "gunshot",
+      "displayName": "Gunshot",
+      "program": 127
+    },
+    {
+      "name": "standardkit",
+      "displayName": "Standard Kit",
+      "program": 0,
+      "isDrumKit": true
+    },
+    {
+      "name": "roomkit",
+      "displayName": "Room Kit",
+      "program": 8,
+      "isDrumKit": true
+    },
+    {
+      "name": "powerkit",
+      "displayName": "Power Kit",
+      "program": 16,
+      "isDrumKit": true
+    },
+    {
+      "name": "electronickit",
+      "displayName": "Electronic Kit",
+      "program": 24,
+      "isDrumKit": true
+    },
+    {
+      "name": "jazzkit",
+      "displayName": "Jazz Kit",
+      "program": 32,
+      "isDrumKit": true
+    },
+    {
+      "name": "brushkit",
+      "displayName": "Brush Kit",
+      "program": 40,
+      "isDrumKit": true
+    },
+    {
+      "name": "orchestrakit",
+      "displayName": "Orchestra Kit",
+      "program": 48,
+      "isDrumKit": true
+    },
+    {
+      "name": "sfxkit",
+      "displayName": "SFX Kit",
+      "program": 56,
+      "isDrumKit": true
+    }
+  ],
+  "STDLIB_MODULES": {
+    "std.chords": "standard_chords.mtf",
+    "std.drums": "midi_drums.mtf"
+  }
+}

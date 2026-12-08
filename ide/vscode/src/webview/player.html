@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${cspSource}; script-src ${cspSource} blob: 'wasm-unsafe-eval'; style-src ${cspSource} 'unsafe-inline'; font-src ${cspSource}; connect-src ${cspSource} blob:;">
+    <style>
+        :root {
+            --bg-color: var(--vscode-sideBar-background, var(--vscode-editor-background, #0d0e12));
+            --panel-bg: var(--vscode-editor-background, var(--vscode-sideBar-background, #16171f));
+            --accent-color: var(--vscode-progressBar-background, var(--vscode-button-background, #6366f1));
+            --accent-hover: var(--vscode-button-hoverBackground, #4f46e5);
+            --accent-glow: rgba(99, 102, 241, 0.2);
+            --text-main: var(--vscode-foreground, var(--vscode-editor-foreground, #f3f4f6));
+            --text-muted: var(--vscode-descriptionForeground, #9ca3af);
+            --border-color: var(--vscode-widget-border, var(--vscode-panel-border, #272935));
+            --slider-track: var(--vscode-widget-border, var(--vscode-panel-border, #1f2130));
+            --active-color: var(--vscode-progressBar-background, var(--vscode-textLink-activeForeground, #10b981));
+        }
+
+        body {
+            font-family: var(--vscode-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-sizing: border-box;
+            user-select: none;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .player-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            flex: 1;
+            justify-content: center;
+        }
+
+        /* Top Row: Title, Status, Time */
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .status-container {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            box-shadow: 0 0 8px var(--accent-color);
+        }
+
+        .status-dot.playing {
+            background-color: var(--active-color);
+            box-shadow: 0 0 8px var(--active-color);
+        }
+
+        .status-text {
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 250px;
+        }
+
+        .time-readout {
+            font-family: monospace;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        /* Middle Row: Progress Scrubber */
+        .scrubber-container {
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--slider-track);
+            outline: none;
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-glow);
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--accent-hover);
+        }
+
+        .slider:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        /* Bottom Row: Control Buttons & Sliders */
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .button-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-main);
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--text-muted);
+            transform: translateY(-1px);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 12px var(--accent-glow);
+            border-radius: 50%;
+            padding: 12px;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            transform: scale(1.05);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn.active {
+            background: rgba(99, 102, 241, 0.08);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .icon {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .icon-large {
+            width: 20px;
+            height: 20px;
+        }
+
+        .sliders-group {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+            justify-content: flex-end;
+            min-width: 250px;
+        }
+
+        .slider-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+            width: 45%;
+            min-width: 110px;
+        }
+
+        .slider-item span.label {
+            min-width: 32px;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .slider-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            user-select: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Center controls when they wrap (e.g. narrow panels) */
+        @media (max-width: 480px) {
+            .controls-row {
+                justify-content: center;
+            }
+            .button-group {
+                justify-content: center;
+                flex: 1;
+            }
+            .sliders-group {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="player-container">
+        <!-- Top Row -->
+        <div class="top-row">
+            <div class="status-container">
+                <div id="status-dot" class="status-dot"></div>
+                <div id="status-text" class="status-text">Initializing Audio Engine...</div>
+            </div>
+            <div id="time-text" class="time-readout">0:00 / 0:00</div>
+        </div>
+
+        <!-- Scrubber -->
+        <div class="scrubber-container">
+            <input type="range" class="slider" id="scrubber" min="0" max="100" value="0" step="0.1">
+        </div>
+
+        <!-- Controls & Sliders -->
+        <div class="controls-row">
+            <!-- Buttons -->
+            <div class="button-group">
+                <button class="btn" id="restart-btn" title="Restart">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+                    </svg>
+                </button>
+                <button class="btn btn-primary" id="play-btn" title="Play">
+                    <!-- Play Icon -->
+                    <svg class="icon icon-large" id="play-icon" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <!-- Pause Icon -->
+                    <svg class="icon icon-large hidden" id="pause-icon" viewBox="0 0 24 24">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                </button>
+                <button class="btn" id="loop-btn" title="Enable Loop">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Volume and Speed Sliders -->
+            <div class="sliders-group">
+                <!-- Volume -->
+                <div class="slider-item" title="Volume">
+                    <span class="slider-title">Vol</span>
+                    <input type="range" class="slider" id="volume-slider" min="0" max="1" value="0.7" step="0.01" title="Volume">
+                    <span id="volume-val" class="label">70%</span>
+                </div>
+
+                <!-- Playback Speed -->
+                <div class="slider-item" title="Playback Speed">
+                    <span class="slider-title">Speed</span>
+                    <input type="range" class="slider" id="speed-slider" min="0.1" max="2" value="1" step="0.1" title="Playback Speed">
+                    <span id="speed-val" class="label">100%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Webview Player Script -->
+    <script src="${playerBundleUrl}"></script>
+</body>
+</html>

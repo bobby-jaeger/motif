@@ -1,0 +1,40 @@
+# Python environments and caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+
+# Compiler & package build outputs
+build/
+dist/
+*.spec
+*.mid
+
+# Node & VS Code extension dependencies / build artifacts
+node_modules/
+.vscode-test/
+*.vsix
+ide/vscode/assets/player_bundle.js
+ide/vscode/assets/spessasynth_processor.min.js
+
+# Large binary SoundFont assets & fetched upstream license (fetched via `npm run fetch-soundfont` during packaging/dev)
+*.sf2
+ide/vscode/assets/GeneralUser-GS-LICENSE.txt
+
+# Documentation site build outputs & staged runtime assets (built via `npm --prefix site run prepare-assets`)
+site/docs/.vitepress/dist/
+site/docs/.vitepress/cache/
+site/docs/public/wheels/
+site/docs/public/soundfonts/
+site/docs/public/spessasynth_processor.min.js
+site/docs/public/motif_icon.png
+site/docs/public/hello_motif.gif
+
+# IDE & OS metadata
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

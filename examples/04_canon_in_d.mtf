@@ -1,0 +1,326 @@
+// ============================================================================
+// Motif Example 04: Pachelbel's "Canon in D" (Full Arrangement)
+// ============================================================================
+// A flagship multi-voice arrangement demonstrating how Motif models larger
+// classical structures cleanly. Building on Examples 01-03, this showcases:
+//   1. Chained `each()` Transforms: Defining Pachelbel's 8-chord progression
+//      once with `std.chords` Roman numerals, then deriving ascending,
+//      descending, rolled, and 16th-note harp accompaniments via `each()`.
+//   2. Parametric Ornament Templates: A `trill()` template combining duration
+//      arithmetic `:(expr)`, `transpose()`, default parameter values, and
+//      keyword-argument overrides (for a half-step Baroque cadential trill).
+//   3. True Canon Counterpoint: Reusable 4-measure motifs overlapped across
+//      `violin_1` and `violin_2` in staggered imitative rounds.
+//   4. Role-Swapping Score Architecture: Clean part-wrapper templates
+//      (`harp`, `cello`, `violin_1`, `violin_2`) with `sustain()` let the
+//      harp and cello step into the melodic spotlight while the violins float
+//      softly overhead.
+//   5. Expressive Shaping: Dynamic arcs (`crescendo`, `decrescendo`),
+//      closing `ritardando()`, and a concluding `fermata()`.
+// ============================================================================
+
+metadata: {
+  title: "Canon in D",
+  composer: "Johann Pachelbel",
+  version: "0.8",
+  key: "D",
+  scale: "major",
+  tempo: 80
+}
+
+import std.chords
+
+// ----------------------------------------------------------------------------
+// 1. Part-Wrapper & Other Templates
+// ----------------------------------------------------------------------------
+harp(x)     = x | part("harp")     | instrument("harp")
+cello(x)    = x | part("cello")    | instrument("cello")
+violin_1(x) = x | part("violin_1") | instrument("violin")
+violin_2(x) = x | part("violin_2") | instrument("violin")
+
+// Parametric Baroque trill using duration arithmetic and default parameters:
+//   - Defaults: 8 rapid oscillations of a whole step (+2 semitones)
+//   - Overrides allow e.g. half-step leading-tone trills (`trill_semitones=1`)
+trill(pitch, duration, subdivisions=8, trill_semitones=2) = [
+  pitch:(duration / (subdivisions * 2)),
+  pitch:(duration / (subdivisions * 2)) | transpose(trill_semitones)
+] * subdivisions
+
+// 16th-note up-and-down harp flourish spanning one half-note chord (2 beats)
+harp_flourish(chord) = [
+  chord | arpeggiate(1/16, direction="asc"),
+  chord | arpeggiate(1/16, direction="desc")
+]
+
+// Stacks an element on top of itself shifted up by one octave
+plus_octave(x) = { x, x | shift_octave(1) }
+
+// ----------------------------------------------------------------------------
+// 2. Ground Bass & Harp Accompaniment Variations
+// ----------------------------------------------------------------------------
+// The iconic 8-chord ground progression (I - V - vi - iii - IV - I - IV - V)
+bass_progression = [ D3/2, A2, B, F#, G, D, G, A ]
+
+// Define the 8 chords once using `std.chords` Roman numerals, voiced to match
+// the descending ground bass contour, and adding the octave to each chord
+canon_chords = [
+  chords.I/2,
+  chords.V/2   | shift_octave(-1),
+  chords.vi/2  | shift_octave(-1),
+  chords.iii/2 | shift_octave(-1),
+  chords.IV/2  | shift_octave(-1),
+  chords.I/2   | shift_octave(-1),
+  chords.IV/2  | shift_octave(-1),
+  chords.V/2   | shift_octave(-1)
+] | each(chords.add_octave)
+
+// Derive four distinct harp textures from the same `canon_chords` list using
+// chained `each()` pipelines, ending with `each(sustain)` so the pedal lifts
+// cleanly at every chord change instead of blurring harmonies together
+arps      = canon_chords | each(arpeggiate) | each(sustain)
+arps_desc = canon_chords | each(arpeggiate, direction="desc") | each(sustain)
+arps_16th = canon_chords | each(harp_flourish) | each(sustain)
+rolled    = canon_chords | each(plus_octave) | each(roll, 1/48) | each(sustain)
+
+// Standard ground accompaniment (harp arpeggios + cello bass line)
+ground = {
+  harp(arps)              | volume("mp"),
+  cello(bass_progression) | volume("mf")
+}
+
+// ----------------------------------------------------------------------------
+// 3. Melodic Motifs (Each Motif Spans One 16-Beat Ground Round)
+// ----------------------------------------------------------------------------
+// Opening slow half-note theme and its third-below harmony
+section_A_lead    = [ F#5/2, E,  D,  C#, B4, A,  B, C#5 ]
+section_A_harmony = [ D5/2,  C#, B4, A,  G,  F#, G, E ]
+
+// Cadential variant of the opening theme with a half-step Baroque leading-tone
+// trill (`C#5` <-> `D5`) resolving into the final D major chord
+section_A_lead_cadence = [
+  F#5/2, E, D, C#, B4, A, B,
+  trill(C#5, 1/4., subdivisions=6, trill_semitones=1), B4/16, C#5/16
+]
+
+// Quarter-note walking variation (Part 1 & Part 2, with whole-step trill)
+section_B_pt1 = [
+  D4/4, F#, A,  G,
+  F#,   D,  F#, E,
+  D,    B3, D4, A,
+  G,    B,  A,  G
+]
+
+section_B_pt2 = [
+  F#4/4, D,  E, C#5,
+  D,     F#, A, A4,
+  B,     G,  A, F#,
+  D,     D5, trill(D5, 1/4.), C#/8
+]
+
+// Running eighth-note variation (Part 1 & Part 2)
+section_C_pt1 = [
+  D5/8, C#, D,  D4, C#,  A,  E,  F#,
+  D,    D5, C#, B4, C#5, F#, A,  B,
+  G,    F#, E,  G,  F#,  E,  D,  C#,
+  B4,   A,  G,  F#, E,   G,  F#, E
+]
+
+section_C_pt2 = [
+  D4/8, E,  F#, G,   A, E,  A,  G,
+  F#,   B,  A,  G,   A, G,  F#, E,
+  D,    B3, B4, C#5, D, C#, B4, A,
+  G,    F#, E,  B,   A, B,  A,  G
+]
+
+// Slower variation leading up to fast 16th-note section
+section_D_pt1 = [
+  F#4/4, F#5, E/2,
+  ~/4,   D,   F#/2,
+  B,          A,
+  B,          C#6
+]
+
+section_D_pt2 = [
+  D6/4, D5, C#/2,
+  ~/4,  B4, D5/2,
+  D/2.,           D/4,
+  D,    G,  E,    A
+]
+
+// Virtuoso 16th-note climax and its counter-melody harmony
+section_E_pt1 = [
+  A5/8, F#/16, G, A/8,  F#/16,  G, A,  A4, B,   C#5, D,  E,  F#, G,
+  F#/8, D/16,  E, F#/8, F#4/16, G, A,  B,  A,   G,   A,  F#, G,  A,
+  G4/8, B/16,  A, G/8,  F#/16,  E, F#, E,  D,   E,   F#, G,  A,  B,
+  G/8,  B/16,  A, B/8,  C#5/16, D, A4, B,  C#5, D,   E,  F#, G,  A
+]
+
+section_E_pt2 = [
+  F#5/8, D/16,  E,   F#/8, E/16,  D,  E,   C#, D,  E, F#, E,  D,   C#,
+  D/8,   B4/16, C#5, D/8,  D4/16, E,  F#,  G,  F#, E, F#, D5, C#,  D,
+  B4/8,  D5/16, C#,  B4/8, A/16,  G,  A,   G,  F#, G, A,  B,  C#5, D,
+  B4/8,  D5/16, C#,  D/8,  C#/16, B4, C#5, D,  E,  D, C#, D,  B4,  C#5
+]
+
+// Lyrical dotted-rhythm variation (featured in the cello spotlight rounds)
+section_F_pt1 = [
+  A3/4.,         A/8,  A,   B, A,  G,
+  F#/4.,         F#/8, F#,  G, F#, E,
+  D,     C#, B2, C#3,  D/4,    A2,
+  D3/8,  C,  B2, C3,   C#/2
+]
+
+section_F_pt2 = [
+  F#3/4.,      F#/8,      F#,  G, F#, E,
+  D/4.,        D/8,       D,   E, D,  C#,
+  B2/4,   B/8, B/16, C#3, D/4,    A2,
+  B,      E3,             C#,     E
+]
+
+// Helper template to roll a chord, played for a dotted quarter-note followed
+// by an eighth-note rest
+roll_helper(chord) = [ chord/4. | roll(1/48), ~/8 ]
+
+// Alternate version of lyrical dotted-rhythm variation adding rolled chords
+section_F_pt1_alternate = {
+  [
+    ~/4.,         A5/8, ~,   B, A,  G,
+    ~/4.,         F#/8, ~,   G, F#, E,
+    ~,    C#, B4, C#5,  ~/4,    A4,
+    ~/8,  C5, B4, C5,   ~/2
+  ],
+  [
+    chords.I | shift_octave(1), chords.V   | inversion(1),
+    chords.vi,                  chords.iii | inversion(1),
+    chords.IV,                  chords.I   | inversion(1),
+    chords.IV,                  chords.V   | inversion(-1)
+  ] | each(roll_helper)
+}
+
+// Crisp rest-punctuated Baroque echo dialogue
+section_G_lead = [
+  ~/8, F#5, G,   F#, ~, E,   F#, E,
+  ~,   D,   E,   D,  ~, C#,  D,  C#,
+  ~,   B4,  C#5, B4, ~, A,   B,  A,
+  ~,   B,   D5,  B4, ~, C#5, E,  C#
+]
+
+section_G_harmony = [
+  ~/8, D5, E,   D,  ~, C#, D,   C#,
+  ~,   B4, C#5, B4, ~, A,  B,   A,
+  ~,   G,  A,   G,  ~, F#, G,   F#,
+  ~,   G,  B,   G,  ~, A,  C#5, A4
+]
+
+// ----------------------------------------------------------------------------
+// 4. Final Arrangement (16 Rounds + Concluding Cadence)
+// ----------------------------------------------------------------------------
+final_chord = {
+  harp(chords.add_octave(chords.I/1) | roll(1/32) | sustain()) | volume("mp"),
+  cello(D2/1)     | volume("mp"),
+  violin_1(D5/1)  | volume("p"),
+  violin_2(F#4/1) | volume("p")
+} | fermata(3/2)
+
+main = [
+  // Round 1: Harp introduces the 8-chord progression
+  {
+    harp(arps) | volume("mp")
+  },
+  // Round 2: Cello enters with the iconic descending ground bass
+  {
+    ground
+  },
+  // Round 3: Violin 1 plays the opening half-note theme
+  {
+    ground,
+    violin_1(section_A_lead) | volume("mf")
+  },
+  // Round 4: Violin 1 moves to harmony while Violin 2 joins in with the lead
+  {
+    ground,
+    violin_1(section_A_harmony) | volume("mf"),
+    violin_2(section_A_lead)    | volume("mp")
+  },
+  // Round 5: Quarter-note motion awakens in Violin 1
+  {
+    ground,
+    violin_1(section_B_pt1)     | volume("mf"),
+    violin_2(section_A_harmony) | volume("mp")
+  },
+  // Round 6: Violin 1 advances while Violin 2 continues to follow behind
+  {
+    ground,
+    violin_1(section_B_pt2) | volume("mf"),
+    violin_2(section_B_pt1) | volume("mf")
+  },
+  // Round 7: Running eighth notes enter in Violin 1 over Violin 2's trill
+  {
+    ground,
+    violin_1(section_C_pt1) | volume("f"),
+    violin_2(section_B_pt2) | volume("mf")
+  },
+  // Round 8: Dual eighth-note counterpoint between both violins
+  {
+    ground,
+    violin_1(section_C_pt2) | volume("f"),
+    violin_2(section_C_pt1) | volume("mf")
+  },
+  // Round 9: Harp spotlight - 16th-note harp flourishes play as Violin 1 slows
+  {
+    harp(arps_16th)         | volume("f"),
+    cello(bass_progression) | volume("mf"),
+    violin_1(section_D_pt1) | volume("mp"),
+    violin_2(section_C_pt2) | volume("mp")
+  },
+  // Round 10: Both violins slow down and swell towards the climax
+  {
+    ground,
+    violin_1(section_D_pt2) | crescendo("mp", "f"),
+    violin_2(section_D_pt1) | crescendo("mp", "mf")
+  },
+  // Round 11: Violin 1 begins the iconic 16th-note cascade
+  {
+    ground,
+    violin_1(section_E_pt1) | crescendo("f", "ff"),
+    violin_2(section_D_pt2) | crescendo("mf", "f")
+  },
+  // Round 12: Full-ensemble peak - 16th-note Harp joins twin cascading violins
+  {
+    harp(arps_16th)         | volume("mf"),
+    cello(bass_progression) | volume("f"),
+    violin_1(section_E_pt2) | volume("ff"),
+    violin_2(section_E_pt1) | volume("f")
+  },
+  // Round 13: Cello spotlight - cello takes the lyrical dotted melody over
+  // rolled harp chords while both violins float softly in the upper register
+  {
+    harp(rolled)                                  | volume("mp"),
+    cello(section_F_pt1)                          | volume("f"),
+    violin_1(section_A_lead    | shift_octave(1)) | volume("p"),
+    violin_2(section_A_harmony | shift_octave(1)) | volume("p")
+  },
+  // Round 14: Cello continues with lyrical dotted melody as Harp follows
+  // behind and violins play rest-punctuated Baroque echoes
+  {
+    harp(section_F_pt1_alternate) | volume("mf"),
+    cello(section_F_pt2)          | volume("mf"),
+    violin_1(section_G_lead)      | volume("p"),
+    violin_2(section_G_harmony)   | volume("p")
+  },
+  // Round 15: Descending harp arpeggios gently unwind the arrangement
+  {
+    harp(arps_desc)             | decrescendo("mf", "mp"),
+    cello(bass_progression)     | decrescendo("mf", "mp"),
+    violin_1(section_A_lead)    | decrescendo("mp", "p"),
+    violin_2(section_A_harmony) | decrescendo("mp", "p")
+  },
+  // Round 16: Quiet reprise broadening with a cadential trill into the finale
+  {
+    ground,
+    violin_1(section_A_harmony)      | volume("p"),
+    violin_2(section_A_lead_cadence) | volume("p")
+  } | ritardando(80, 64),
+  // Concluding rolled D major chord held with a fermata
+  final_chord
+]

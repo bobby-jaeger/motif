@@ -1,0 +1,181 @@
+{
+  "name": "motif-vscode",
+  "displayName": "Motif Language Support",
+  "description": "Language support and built-in MIDI playback for the Motif music language: syntax highlighting, live error checking, smart autocomplete, scale-degree pitch hover, inline Play buttons, formatting, and compiler integration.",
+  "version": "0.8.0",
+  "publisher": "bobby-jaeger",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bobby-jaeger/motif.git"
+  },
+  "homepage": "https://bobby-jaeger.github.io/motif/",
+  "bugs": {
+    "url": "https://github.com/bobby-jaeger/motif/issues"
+  },
+  "icon": "assets/motif_icon.png",
+  "galleryBanner": {
+    "color": "#1e1e2e",
+    "theme": "dark"
+  },
+  "keywords": [
+    "motif",
+    "music",
+    "midi",
+    "composition",
+    "audio",
+    "soundfont",
+    "dsl"
+  ],
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters"
+  ],
+  "main": "./extension.js",
+  "scripts": {
+    "build": "node build_webview.js",
+    "fetch-soundfont": "node scripts/fetch_soundfont.js",
+    "test": "node test_extension.js",
+    "vscode:prepublish": "npm run build"
+  },
+  "activationEvents": [
+    "onLanguage:motif",
+    "onCommand:motif.compileFile",
+    "onCommand:motif.compileTarget",
+    "onCommand:motif.playFile",
+    "onCommand:motif.playTarget",
+    "onCommand:motif.selectSoundFont",
+    "onView:motif.playbackView"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "motif",
+        "aliases": [
+          "Motif",
+          "motif"
+        ],
+        "extensions": [
+          ".mtf"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "motif",
+        "scopeName": "source.motif",
+        "path": "./syntaxes/motif.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Motif",
+      "properties": {
+        "motif.compilerPath": {
+          "type": "string",
+          "default": "motif",
+          "description": "Path to the motif compiler executable (or python interpreter). Defaults to 'motif' which enables automatic discovery of workspace and system-wide binaries."
+        },
+        "motif.compilerArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Arguments passed to the compiler before the input file (e.g. ['-m', 'motif'] if using python)."
+        },
+        "motif.soundFontPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to a custom SoundFont (.sf2 / .sf3) file for MIDI playback. Leave blank to use the built-in GeneralUser GS SoundFont. [Browse for SoundFont...](command:motif.selectSoundFont)"
+        },
+        "motif.debugPlayback": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable debug logging and show the diagnostic output channel for the playback engine."
+        },
+        "motif.enablePlayCodeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable '▶ Play' CodeLens actions above variable definitions in Motif files."
+        }
+      }
+    },
+    "views": {
+      "panel": [
+        {
+          "id": "motif.playbackView",
+          "type": "webview",
+          "name": "Motif Playback"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "motif.compileTarget",
+        "title": "Save and Compile Motif Target to MIDI"
+      },
+      {
+        "command": "motif.compileFile",
+        "title": "Save and Compile Motif File to MIDI"
+      },
+      {
+        "command": "motif.playTarget",
+        "title": "Play Motif Target"
+      },
+      {
+        "command": "motif.playFile",
+        "title": "Play Motif File"
+      },
+      {
+        "command": "motif.selectSoundFont",
+        "title": "Select Motif SoundFont File..."
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "motif.playTarget",
+          "when": "editorLangId == motif",
+          "group": "navigation"
+        },
+        {
+          "command": "motif.playFile",
+          "when": "editorLangId == motif",
+          "group": "navigation"
+        },
+        {
+          "command": "motif.compileTarget",
+          "when": "editorLangId == motif",
+          "group": "navigation"
+        },
+        {
+          "command": "motif.compileFile",
+          "when": "editorLangId == motif",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "motif.playFile",
+          "when": "resourceLangId == motif",
+          "group": "navigation"
+        },
+        {
+          "command": "motif.compileFile",
+          "when": "resourceLangId == motif",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "spessasynth_lib": "^4.3.10"
+  },
+  "devDependencies": {
+    "esbuild": "^0.20.2"
+  }
+}

@@ -1,0 +1,94 @@
+// ============================================================================
+// Motif Example 01: "Happy Birthday to You"
+// ============================================================================
+// A first look at Motif with zero imports. This example introduces:
+//   1. Metadata & Scale Degrees: Setting `key` and `scale` in `metadata` lets
+//      you write notes as relative scale degrees (1-7). Changing the key or
+//      scale in one place transposes or re-modes the entire song.
+//   2. Octave & Duration Inheritance: Explicit octaves (`@4`, `@5`) and
+//      durations (`/4`, `/2`) carry forward to following notes in a sequence.
+//   3. Simple Templates: Swappable pickup rhythms (`swung_rhythm` vs
+//      `straight_rhythm`) and a reusable 3/4 `waltz_measure` builder.
+//   4. Core Pipelines: Assigning parts, instruments, dynamics, octave shifts,
+//      and a concluding `fermata()`.
+// ============================================================================
+
+metadata: {
+  title: "Happy Birthday to You",
+  composer: "Traditional",
+  version: "0.8",
+  key: "G",            // Try changing to "C", "F", or "A" to modulate the song
+  scale: "major",      // Try "minor" for a darker feel
+  tempo: 120
+}
+
+// ----------------------------------------------------------------------------
+// 1. Rhythm Templates
+// ----------------------------------------------------------------------------
+// Two ways to play the "Hap-py" pickup beat. Uncomment `straight_rhythm` and
+// point `happy` to it below to switch feels across the entire song at once.
+
+// straight_rhythm(note) = [ note/8, note ]
+swung_rhythm(note) = [ note/8., note/16 ]
+
+happy(note) = swung_rhythm(note)
+
+// ----------------------------------------------------------------------------
+// 2. Melody
+// ----------------------------------------------------------------------------
+// Scale degrees in G major: 1=G, 2=A, 3=B, 4=C, 5=D, 6=E, 7=F#
+// Notice how consecutive quarter notes omit `/4` (duration inheritance), and
+// notes staying in the same octave omit `@octave` (octave inheritance).
+
+melody = [
+  happy(5@4),              // Hap-py
+  6/4, 5, 1@5,             // birth-day to
+  7@4/2, happy(5@4),       // you, hap-py
+  6/4, 5, 2@5,             // birth-day to
+  1/2, happy(5@4),         // you, hap-py
+  5@5/4, 3, 1,             // birth-day dear
+  7@4, 6, happy(4@5),      // Mo-tif, hap-py
+  3/4, 1, 2,               // birth-day to
+  1/2                      // you.
+]
+  | part("melody")
+  | instrument("acousticgrandpiano")
+  | volume("f")
+
+// ----------------------------------------------------------------------------
+// 3. Waltz Accompaniment
+// ----------------------------------------------------------------------------
+// A 3/4 waltz measure: a single bass note on beat 1, followed by two chords on
+// beats 2 and 3 (both inheriting the `/4` duration from `bass/4`).
+waltz_measure(bass, chord) = [ bass/4, chord, chord ]
+
+// Inline chords written with scale degrees relative to the active key
+I_chord  = <1, 3, 5>
+IV_chord = <4, 6, 1@5>
+V_chord  = <5, 7, 2@5>
+
+// Reusable measures built from the template and chords
+I_measure  = waltz_measure(1, I_chord)
+IV_measure = waltz_measure(4, IV_chord)
+V_measure  = waltz_measure(5, V_chord)
+
+accompaniment = [
+  ~/4,                    // Pickup quarter rest aligning with "Hap-py"
+  I_measure,
+  V_measure * 2,          // Repeat this measure twice
+  I_measure * 2,
+  IV_measure,
+  1, I_chord, V_chord,
+  I_chord/2
+]
+  | shift_octave(-1)
+  | part("accompaniment")
+  | instrument("acousticgrandpiano")
+  | volume("mf")
+
+// ----------------------------------------------------------------------------
+// 4. Final Arrangement
+// ----------------------------------------------------------------------------
+// Combine both parts in a parallel superposition `{ ... }` and stretch the
+// final half note of both voices with `fermata()`.
+main = { melody, accompaniment } | fermata()
