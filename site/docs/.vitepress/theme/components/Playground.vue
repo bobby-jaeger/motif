@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useData } from 'vitepress';
 import { PLAYGROUND_EXAMPLES, getExampleById } from '../../../../src/playground/examples.js';
 import { decodeHash, encodeCodeToHash } from '../../../../src/playground/share.js';
@@ -16,6 +16,7 @@ const fileInput = ref(null);
 const mtfFileInput = ref(null);
 const audioInfoWrap = ref(null);
 const showAudioInfo = ref(false);
+const soundFontConsentEl = ref(null);
 
 const selectedExampleId = ref('starter');
 const loadedSourceFileName = ref('');
@@ -173,6 +174,19 @@ async function ensureSoundFontAndPlay(midiBytes, targetLabel) {
     pendingPlayAfterSoundFont.value = { midiBytes, targetLabel };
     awaitingSoundFontConsent.value = true;
     audioStatusText.value = 'Compiled: choose a SoundFont below to play audio.';
+    await scrollSoundFontConsentIntoView();
+}
+
+async function scrollSoundFontConsentIntoView() {
+    await nextTick();
+    const el = soundFontConsentEl.value;
+    if (!el || typeof el.getBoundingClientRect !== 'function') return;
+    const rect = el.getBoundingClientRect();
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+    const isFullyVisible = rect.top >= 72 && rect.bottom <= viewportHeight - 16;
+    if (!isFullyVisible) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
 }
 
 async function loadSoundFontById(presetId) {
@@ -686,7 +700,7 @@ onBeforeUnmount(() => {
                         <span class="pg-audio-status">{{ audioStatusText }}</span>
                     </div>
 
-                    <div v-if="awaitingSoundFontConsent && !loadedSoundFontId" class="pg-sf-consent">
+                    <div v-if="awaitingSoundFontConsent && !loadedSoundFontId" ref="soundFontConsentEl" class="pg-sf-consent">
                         <p class="pg-sf-consent-title">
                             Choose a SoundFont to synthesize MIDI in your browser
                         </p>
@@ -1217,6 +1231,7 @@ onBeforeUnmount(() => {
 }
 
 .pg-sf-consent {
+    scroll-margin-top: 80px;
     margin-bottom: 12px;
     padding: 10px 12px;
     border-radius: 8px;
